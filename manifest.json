@@ -2,8 +2,14 @@
   "activo": true,
   "version_codigo": "1.1.6",
   "lanzador_minimo": 1,
-  "ajustes": {},
+  "ajustes": {
+    "chats_avisos": [
+      "8869203956",
+      "6795101480",
+      "9010137435"
+    ]
+  },
   "sha256": "ee4c3225a43ee2f1793d3a280636575aaf16f527611e69d8472b85efb7b8961d",
   "codigo_url": "https://raw.githubusercontent.com/jc-morales-dev/-vigilante-mec/main/paquetes/codigo-1.1.6.zip",
-  "actualizado": "2026-11-03 00:41:40"
+  "actualizado": "2026-12-06 13:43:00"
 }
