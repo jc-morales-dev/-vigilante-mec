@@ -1,6 +1,6 @@
 {
   "activo": true,
-  "version_codigo": "1.1.6",
+  "version_codigo": "1.1.7",
   "lanzador_minimo": 1,
   "ajustes": {
     "chats_avisos": [
@@ -9,7 +9,7 @@
       "9010137435"
     ]
   },
-  "sha256": "ee4c3225a43ee2f1793d3a280636575aaf16f527611e69d8472b85efb7b8961d",
-  "codigo_url": "https://raw.githubusercontent.com/jc-morales-dev/-vigilante-mec/main/paquetes/codigo-1.1.6.zip",
-  "actualizado": "2026-12-06 13:43:00"
+  "sha256": "4a5b15ddd2de15c586008fe687635daa7b3d262ac481ace70f5cbaea1dbb0a82",
+  "codigo_url": "https://raw.githubusercontent.com/jc-morales-dev/-vigilante-mec/main/paquetes/codigo-1.1.7.zip",
+  "actualizado": "2026-12-12 23:17:10"
 }

@@ -678,14 +678,34 @@ def alarma_local(veces=4, tipo=None):
                 return
             for _ in range(veces):
                 subprocess.run([reproductor, str(archivo)], stdout=subprocess.DEVNULL,
-                               stderr=subprocess.DEVNULL, timeout=30)
+                               stderr=subprocess.DEVNULL, timeout=30, env=entorno_sistema())
         except Exception as e:
             log(f"No pude hacer sonar la alarma: {error_corto(e)}")
     threading.Thread(target=tarea, daemon=True).start()
 
 
+def entorno_sistema():
+    """Entorno para programas del sistema (navegador, sonido...) lanzados desde la app empaquetada.
+
+    En Linux, PyInstaller pone en LD_LIBRARY_PATH las librerías que trae la app (armadas en
+    Ubuntu 22.04). Un programa del sistema más nuevo, como el Chromium de Fedora 45, choca con
+    ellas y no arranca. Se le devuelve el LD_LIBRARY_PATH original. None = entorno de siempre."""
+    if ES_WINDOWS or not getattr(sys, "frozen", False):
+        return None
+    env = dict(os.environ)
+    original = env.pop("LD_LIBRARY_PATH_ORIG", None)
+    if original:
+        env["LD_LIBRARY_PATH"] = original
+    else:
+        env.pop("LD_LIBRARY_PATH", None)
+    return env
+
+
 def abrir_chrome(p, headless=False):
     opciones = dict(headless=headless, no_viewport=True)
+    env = entorno_sistema()
+    if env is not None:
+        opciones["env"] = env
     try:
         return p.chromium.launch_persistent_context(str(PERFIL), channel="chrome", **opciones)
     except Exception as e:
@@ -694,14 +714,17 @@ def abrir_chrome(p, headless=False):
     candidatos = [shutil.which(n) for n in ("google-chrome", "google-chrome-stable", "chromium",
                                             "chromium-browser", "brave-browser", "microsoft-edge")]
     candidatos += [str(c) for c in sorted((BASE / "navegadores").glob("chromium-*/chrome-linux*/chrome"), reverse=True)]
+    vistos = set()
     for ruta in candidatos:
-        if ruta and "/snap/" not in os.path.realpath(ruta):
-            try:
-                ctx = p.chromium.launch_persistent_context(str(PERFIL), executable_path=ruta, **opciones)
-                log(f"No encontré Google Chrome; uso {ruta}")
-                return ctx
-            except Exception:
-                continue
+        if not ruta or "/snap/" in os.path.realpath(ruta) or os.path.realpath(ruta) in vistos:
+            continue
+        vistos.add(os.path.realpath(ruta))
+        try:
+            ctx = p.chromium.launch_persistent_context(str(PERFIL), executable_path=ruta, **opciones)
+            log(f"No encontré Google Chrome; uso {ruta}")
+            return ctx
+        except Exception as e:
+            log(f"No arrancó {ruta}: {error_corto(e)[:300]}")
     # ...o el Chromium que bajó el instalador (PLAYWRIGHT_BROWSERS_PATH).
     try:
         ctx = p.chromium.launch_persistent_context(str(PERFIL), **opciones)
@@ -724,7 +747,8 @@ def impedir_suspension():
         subprocess.Popen(["systemd-inhibit", "--what=sleep:idle", "--who=Vigilante MEC",
                           "--why=Vigilando los cupos del MEC", "--mode=block",
                           "tail", f"--pid={os.getpid()}", "-f", "/dev/null"],
-                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         env=entorno_sistema())
         log("Suspensión del equipo bloqueada mientras vigilo.")
     except Exception as e:
         log(f"No pude impedir que el equipo se suspenda: {error_corto(e)}")
